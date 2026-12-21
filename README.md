@@ -4,8 +4,7 @@ Deploying Azure infrastructure from a single configuration file using Terraform 
 
 | | |
 |---|---|
-| **Difficulty** | Intermediate |
-| **Time** | ~45 minutes |
+
 | **Cloud** | Microsoft Azure (East US) |
 | **Tools** | Terraform, Azure CLI (Command Line Interface), VS Code, PowerShell |
 
