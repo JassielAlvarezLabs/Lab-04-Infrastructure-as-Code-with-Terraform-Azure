@@ -2,11 +2,11 @@
 
 Deploying Azure infrastructure from a single configuration file using Terraform instead of the Azure portal. The lab covers the full Terraform lifecycle: init, plan, apply, an incremental change to a live environment, and destroy.
 
-| | |
-|---|---|
+![Microsoft Azure](https://img.shields.io/badge/Microsoft_Azure-0078D4?style=for-the-badge)
+![Terraform](https://img.shields.io/badge/Terraform-7B42BC?style=for-the-badge&logo=terraform&logoColor=white)
+![Azure CLI](https://img.shields.io/badge/Azure_CLI-0063B1?style=for-the-badge)
+![VS Code](https://img.shields.io/badge/VS_Code-007ACC?style=for-the-badge)
 
-| **Cloud** | Microsoft Azure (East US) |
-| **Tools** | Terraform, Azure CLI (Command Line Interface), VS Code, PowerShell |
 
 ---
 
@@ -22,7 +22,7 @@ In this lab I:
 4. Added a Network Security Group (NSG) to the running environment, and Terraform created only the new resource
 5. Removed everything with `terraform destroy`
 
-> The original lab runs in Azure Cloud Shell. I ran it locally in VS Code with Terraform and the Azure CLI installed on Windows, using `az login` to authenticate.
+>I ran it locally in VS Code with Terraform and the Azure CLI installed on Windows, using `az login` to authenticate.
 
 ---
 
@@ -63,8 +63,7 @@ terraform-lab/
 ├── .terraform.lock.hcl  # Locks the azurerm provider version
 ├── .gitignore           # Keeps state files and the provider cache out of Git
 ├── README.md
-├── architecture-diagram.png
-└── screenshots/
+└── architecture-diagram.png
 ```
 
 ---
@@ -72,6 +71,8 @@ terraform-lab/
 ## Walkthrough
 
 ### Phase 1: Setup
+
+In VS Code Terminal
 
 ```powershell
 winget install Hashicorp.Terraform
@@ -85,9 +86,50 @@ code main.tf
 
 ### Phase 2: Write the Configuration
 
-The full configuration is in [`main.tf`](main.tf). It defines the azurerm provider (version `~> 3.0`) and the Resource Group, VNet and Subnet.
+This is the full configuration used to deploy the Resource Group, VNet and Subnet. The NSG block is added to the bottom of the same file in Phase 5.
+ 
+```hcl
+# Tell Terraform to use the Azure provider (version 3.x)
+terraform {
+  required_providers {
+    azurerm = {
+      source  = "hashicorp/azurerm"
+      version = "~> 3.0"
+    }
+  }
+}
+ 
+# Required by the azurerm provider, even when empty
+provider "azurerm" {
+  features {}
+}
+ 
+# Resource Group: holds every resource in this lab
+resource "azurerm_resource_group" "rg" {
+  name     = "rg-lab04-tf-jassiel"
+  location = "East US"
+}
+ 
+# Virtual Network: depends on the resource group
+resource "azurerm_virtual_network" "vnet" {
+  name                = "vnet-terraform"
+  location            = azurerm_resource_group.rg.location
+  resource_group_name = azurerm_resource_group.rg.name
+  address_space       = ["10.0.0.0/16"]
+}
+ 
+# Subnet: a /24 slice of the VNet address space
+resource "azurerm_subnet" "subnet" {
+  name                 = "snet-backend"
+  resource_group_name  = azurerm_resource_group.rg.name
+  virtual_network_name = azurerm_virtual_network.vnet.name
+  address_prefixes     = ["10.0.1.0/24"]
+}
+```
 
 ### Phase 3: Deploy
+
+In VS Code Terminal
 
 ```powershell
 terraform init    # Download the azurerm provider plugin
@@ -95,16 +137,9 @@ terraform plan    # Preview: Plan: 3 to add, 0 to change, 0 to destroy
 terraform apply   # Build:   Apply complete! Resources: 3 added
 ```
 
-![terraform init](screenshots/01-init.png)
-![terraform plan](screenshots/02-plan.png)
-![terraform apply](screenshots/03-apply.png)
-
 ### Phase 4: Verify in the Azure Portal
 
 The Resource Group contains `vnet-terraform`, and `snet-backend` appears under the VNet's **Subnets** blade with prefix `10.0.1.0/24`. A subnet is a child of its VNet, so it does not show as its own item in the Resource Group list.
-
-![Resource group in portal](screenshots/04-portal-rg.png)
-![Subnet in portal](screenshots/05-portal-subnet.png)
 
 ### Phase 5: Add a Resource to a Live Environment
 
@@ -117,6 +152,7 @@ resource "azurerm_network_security_group" "nsg" {
   resource_group_name = azurerm_resource_group.rg.name
 }
 ```
+In VS Code Terminal
 
 ```powershell
 terraform plan    # Plan: 1 to add, 0 to change, 0 to destroy
@@ -125,17 +161,15 @@ terraform apply   # Apply complete! Resources: 1 added
 
 Terraform compared the updated configuration against the state file, saw that the three existing resources were unchanged, and created only the NSG.
 
-![Plan showing 1 to add](screenshots/06-plan-nsg.png)
-![NSG in portal](screenshots/07-portal-nsg.png)
 
 ### Phase 6: Destroy
+
+In VS Code Terminal - To decommission everything I had delpoyed.
 
 ```powershell
 terraform destroy  # Plan: 0 to add, 0 to change, 4 to destroy
                    # Destroy complete! Resources: 4 destroyed
 ```
-
-![terraform destroy](screenshots/08-destroy.png)
 
 ---
 
