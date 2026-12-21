@@ -1,0 +1,11 @@
+# Terraform provider cache
+.terraform/
+
+# State files (can contain sensitive details about your Azure account)
+*.tfstate
+*.tfstate.*
+.terraform.tfstate.lock.info
+
+# Variable files and crash logs
+*.tfvars
+crash.log
