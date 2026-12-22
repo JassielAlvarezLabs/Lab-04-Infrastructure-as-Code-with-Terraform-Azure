@@ -6,8 +6,10 @@ Deploying Azure infrastructure from a single configuration file using Terraform 
 ![Terraform](https://img.shields.io/badge/Terraform-7B42BC?style=for-the-badge&logo=terraform&logoColor=white)
 ![Azure CLI](https://img.shields.io/badge/Azure_CLI-0063B1?style=for-the-badge)
 ![VS Code](https://img.shields.io/badge/VS_Code-007ACC?style=for-the-badge)
-
-
+---
+## Video Walkthrough
+ 
+[![Watch the walkthrough on Loom](https://img.shields.io/badge/Watch_on_Loom-625DF5?style=for-the-badge)](https://www.loom.com/share/040ce93890254c53a8ec6118d597cc66) <-- Click Here!
 ---
 
 ## Overview
